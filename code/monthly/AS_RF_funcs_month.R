@@ -234,8 +234,8 @@ bestIDWrfFun <- function(rfSta, mask, date, meanRFday, weight_lookup = NULL, gri
     transformations <- c("total_rf_mm", "rf_log1", "rf1_Anom", "rf1_AnomLog")
     idp_candidates  <- c(0.5, 1.0, 1.5, 2.0, 2.5, 3.0)
     
-    best_adjusted_rmse <- Inf
-    best_run           <- NULL
+    best_rmse <- Inf
+    best_run  <- NULL
     
     for (trans in transformations) {
       for (p_val in idp_candidates) {
@@ -246,26 +246,16 @@ bestIDWrfFun <- function(rfSta, mask, date, meanRFday, weight_lookup = NULL, gri
           idp_val   = p_val
         )
         
-        if (!is.na(res$rmse)) {
-          
-          # Apply a 20% RMSE penalty to non-PRISM methods
-          adjusted_rmse <- res$rmse
-          if (trans %in% c("total_rf_mm", "rf_log1")) {
-            adjusted_rmse <- adjusted_rmse * 1.20 
-          }
-          
-          if (adjusted_rmse < best_adjusted_rmse) {
-            best_adjusted_rmse <- adjusted_rmse
-            
-            best_run <- list(
-              method      = trans,
-              optimal_idp = p_val,
-              rmse        = res$rmse, # Store the REAL (unpenalized) RMSE for the log
-              mae         = res$mae,
-              bias        = res$bias,
-              rsq         = res$rsq
-            )
-          }
+        if (!is.na(res$rmse) && res$rmse < best_rmse) {
+          best_rmse <- res$rmse
+          best_run  <- list(
+            method      = trans,
+            optimal_idp = p_val,
+            rmse        = res$rmse,
+            mae         = res$mae,
+            bias        = res$bias,
+            rsq         = res$rsq
+          )
         }
       }
     }
